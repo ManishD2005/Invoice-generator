@@ -5,10 +5,12 @@ A full-stack invoice generation platform built with Node.js, Express, MongoDB, H
 ## Features
 
 - **User Authentication**: Secure registration and login system with JWT tokens
+- **Apple‑style Landing**: Minimal, modern landing page with smooth micro‑animations
 - **Business Management**: Store and manage business details including address, tax ID, and bank information
 - **Invoice Generation**: Create, edit, and manage invoices with multiple items
 - **Currency Support**: Multi-currency support with automatic conversion using Exchange Rate API
 - **Invoice Status Tracking**: Track invoice status (draft, sent, paid, overdue, cancelled)
+- **Paid Invoice Email Summaries**: Mark invoices as paid and automatically email a summary to your business email address
 - **Responsive Design**: Modern, responsive UI built with Bootstrap 5
 - **RESTful API**: Well-structured API endpoints for all operations
 
@@ -47,11 +49,20 @@ A full-stack invoice generation platform built with Node.js, Express, MongoDB, H
    MONGODB_URI=mongodb://localhost:27017/invoice-platform
    JWT_SECRET=your-secret-key-change-this-in-production
    EXCHANGE_RATE_API_KEY=your-api-key-here
+   
+   # Email Configuration
+   # Invoice summary emails will be sent to the business email address set in Business Details
+   SMTP_HOST=smtp.example.com
+   SMTP_PORT=587
+   SMTP_USER=your-smtp-user
+   SMTP_PASS=your-smtp-password
+   SMTP_FROM="Invoice Platform" <no-reply@example.com>
    ```
    
    **Note**: 
    - For MongoDB Atlas, use: `mongodb+srv://username:password@cluster.mongodb.net/invoice-platform`
    - Get a free Exchange Rate API key from [exchangerate-api.com](https://www.exchangerate-api.com/) (optional, works without API key but with limited features)
+   - **Email Notifications**: When you mark an invoice as paid, a summary email will be automatically sent to the business email address you set in your Business Details. Make sure to configure SMTP settings to enable this feature.
 
 4. **Start MongoDB**
    Make sure MongoDB is running on your system. If using MongoDB Atlas, skip this step.
@@ -71,6 +82,10 @@ A full-stack invoice generation platform built with Node.js, Express, MongoDB, H
    ```
    http://localhost:3000
    ```
+
+   - Landing page (marketing): `/`
+   - Sign in / Sign up: `/login.html`
+   - Authenticated app: `/dashboard.html`
 
 ## API Endpoints
 
@@ -126,7 +141,8 @@ invoice-platform/
 ├── middleware/          # Custom middleware
 │   └── auth.js
 ├── public/              # Frontend files
-│   ├── index.html
+│   ├── index.html       # Landing page
+│   ├── login.html       # Sign in / Sign up
 │   ├── dashboard.html
 │   ├── auth.js
 │   ├── dashboard.js
@@ -156,6 +172,13 @@ The platform supports currency conversion using the Exchange Rate API. Supported
 - JPY (Japanese Yen)
 - And more (based on API availability)
 
+### Configure External API
+- Add `EXCHANGE_RATE_API_KEY` in your `.env` (optional; if omitted, a public fallback endpoint is used).
+- Example:
+  ```env
+  EXCHANGE_RATE_API_KEY=your-api-key-here
+  ```
+
 ## Deployment
 
 ### Deploying to Heroku
@@ -181,6 +204,25 @@ Make sure to:
 - Set all environment variables
 - Use MongoDB Atlas for database
 - Update CORS settings if needed
+
+## GitHub Setup
+
+1. Initialize and push the project to GitHub:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit: Invoice Platform with landing, auth, and invoices"
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/<your-repo>.git
+   git push -u origin main
+   ```
+
+2. For subsequent updates:
+   ```bash
+   git add .
+   git commit -m "Update"
+   git push
+   ```
 
 ## Security Features
 

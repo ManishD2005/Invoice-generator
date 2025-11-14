@@ -3,6 +3,7 @@ const Invoice = require('../models/Invoice');
 const Business = require('../models/Business');
 const auth = require('../middleware/auth');
 const axios = require('axios');
+const { sendInvoiceSummary } = require('../utils/email');
 
 const router = express.Router();
 
@@ -164,14 +165,40 @@ router.patch('/:id/status', auth, async (req, res) => {
       return res.status(400).json({ message: 'Invalid status' });
     }
 
-    const invoice = await Invoice.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
-      { status },
-      { new: true }
-    ).populate('businessId');
+    const invoice = await Invoice.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    }).populate('businessId');
 
     if (!invoice) {
       return res.status(404).json({ message: 'Invoice not found' });
+    }
+
+    const previousStatus = invoice.status;
+    invoice.status = status;
+    await invoice.save();
+    await invoice.populate('businessId');
+
+    if (status === 'paid' && previousStatus !== 'paid') {
+      try {
+        // Ensure businessId is populated before converting to object
+        // Convert to plain object but preserve populated fields
+        const invoiceObj = invoice.toObject({ virtuals: true });
+        // Ensure businessId is included as populated object
+        if (invoice.businessId && typeof invoice.businessId === 'object') {
+          invoiceObj.businessId = invoice.businessId.toObject ? invoice.businessId.toObject() : invoice.businessId;
+        }
+        
+        // Send email to business email from invoice's business details
+        await sendInvoiceSummary({
+          invoice: invoiceObj
+        });
+        console.log('Invoice summary email sent successfully');
+      } catch (emailError) {
+        console.error('Failed to send invoice summary email:', emailError.message);
+        console.error('Email error stack:', emailError.stack);
+        // Don't fail the request if email fails, just log it
+      }
     }
 
     res.json({ message: 'Invoice status updated successfully', invoice });

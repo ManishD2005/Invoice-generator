@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login • Invoice Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20251111">
+</head>
+<body class="index-page">
+    <div class="auth-container" role="main">
+        <div class="auth-card" aria-label="Authentication">
+            <h2>Invoice Platform</h2>
+            <div id="loginForm">
+                <h4>Welcome Back</h4>
+                <form id="loginFormElement" novalidate>
+                    <label for="loginEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required placeholder="name@example.com" autocomplete="email" aria-required="true">
+                    
+                    <label for="loginPassword" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" aria-required="true">
+                    
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                    <p>Don't have an account? <a href="#" id="showRegister">Create one</a></p>
+                </form>
+            </div>
+            <div id="registerForm" style="display: none;">
+                <h4>Create Account</h4>
+                <form id="registerFormElement" novalidate>
+                    <label for="registerName" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="registerName" required placeholder="John Doe" autocomplete="name" aria-required="true">
+                    
+                    <label for="registerEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" required placeholder="name@example.com" autocomplete="email" aria-required="true">
+                    
+                    <label for="registerPassword" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" required placeholder="Create a password" autocomplete="new-password" aria-required="true">
+                    
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                    <p>Already have an account? <a href="#" id="showLogin">Sign in</a></p>
+                </form>
+            </div>
+            <div id="alertMessage" aria-live="polite"></div>
+            <div class="text-center mt-4">
+                <a class="nav-link" href="index.html">Back to Home</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="auth.js?v=20251111"></script>
+</body>
+</html>
+
+

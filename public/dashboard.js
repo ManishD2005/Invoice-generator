@@ -1,6 +1,7 @@
 const API_BASE_URL = window.location.origin;
 let token = localStorage.getItem('token');
 let currentInvoiceId = null;
+let hasBusinessDetails = false;
 
 // Check authentication
 if (!token) {
@@ -24,22 +25,37 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Navigation
-function showSection(section) {
+function showSection(section, clickedEl) {
     document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-    document.getElementById(`${section}Section`).style.display = 'block';
-    
+    const sectionEl = document.getElementById(`${section}Section`);
+    if (sectionEl) sectionEl.style.display = 'block';
+
     // Update active nav
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.classList.remove('active');
-    });
-    event.target.classList.add('active');
-    
+    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+    if (clickedEl) clickedEl.classList.add('active');
+    else {
+        // Fallback: mark matching nav item as active by text
+        const map = { dashboard: 'Dashboard', business: 'Business Details', invoices: 'Invoices' };
+        const label = map[section];
+        const link = Array.from(document.querySelectorAll('.nav-link')).find(l => l.textContent.trim() === label);
+        if (link) link.classList.add('active');
+    }
+
     if (section === 'invoices') {
         loadInvoices();
     } else if (section === 'dashboard') {
         loadDashboard();
     }
 }
+
+// Attach nav handlers for proper active state
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('.nav-link');
+    if (!el) return;
+    if (el.textContent.includes('Dashboard')) { e.preventDefault(); showSection('dashboard', el); }
+    if (el.textContent.includes('Business Details')) { e.preventDefault(); showSection('business', el); }
+    if (el.textContent.includes('Invoices')) { e.preventDefault(); showSection('invoices', el); }
+});
 
 // Logout
 function logout() {
@@ -98,6 +114,7 @@ async function loadBusinessDetails() {
 
         if (response.ok) {
             const business = await response.json();
+            hasBusinessDetails = true;
             document.getElementById('businessName').value = business.businessName || '';
             document.getElementById('businessEmail').value = business.businessEmail || '';
             document.getElementById('businessPhone').value = business.businessPhone || '';
@@ -111,6 +128,8 @@ async function loadBusinessDetails() {
             document.getElementById('accountNumber').value = business.bankDetails?.accountNumber || '';
             document.getElementById('bankName').value = business.bankDetails?.bankName || '';
             document.getElementById('ifscCode').value = business.bankDetails?.ifscCode || '';
+        } else if (response.status === 404) {
+            hasBusinessDetails = false;
         }
     } catch (error) {
         console.error('Error loading business details:', error);
@@ -185,6 +204,7 @@ async function loadInvoices() {
                     <td>
                         <button class="btn btn-sm btn-primary" onclick="viewInvoice('${invoice._id}')">View</button>
                         <button class="btn btn-sm btn-warning" onclick="editInvoice('${invoice._id}')">Edit</button>
+                        ${invoice.status !== 'paid' ? `<button class="btn btn-sm btn-success" onclick="markInvoicePaid('${invoice._id}')">Mark Paid</button>` : ''}
                         <button class="btn btn-sm btn-danger" onclick="deleteInvoice('${invoice._id}')">Delete</button>
                     </td>
                 </tr>
@@ -323,6 +343,13 @@ document.getElementById('invoiceItems')?.addEventListener('input', (e) => {
 // Save Invoice
 document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    // Require business details first
+    if (!hasBusinessDetails) {
+        alert('Please add your business details before creating invoices.');
+        showSection('business');
+        return;
+    }
     
     const items = Array.from(document.querySelectorAll('.item-row')).map(item => ({
         description: item.querySelector('.item-description').value,
@@ -330,6 +357,13 @@ document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
         unitPrice: parseFloat(item.querySelector('.item-price').value),
         tax: parseFloat(item.querySelector('.item-tax').value) || 0
     }));
+
+    // Basic validation
+    const invalidItem = items.find(i => !i.description || isNaN(i.quantity) || isNaN(i.unitPrice));
+    if (invalidItem || items.length === 0) {
+        alert('Please provide at least one valid item with description, quantity and unit price.');
+        return;
+    }
     
     const invoiceData = {
         clientName: document.getElementById('clientName').value,
@@ -479,6 +513,33 @@ async function deleteInvoice(id) {
             loadDashboard();
         } else {
             alert('Error deleting invoice');
+        }
+    } catch (error) {
+        alert('An error occurred. Please try again.');
+    }
+}
+
+// Mark Invoice as Paid
+async function markInvoicePaid(id) {
+    if (!confirm('Mark this invoice as paid? A summary email will be sent to your business email if email is configured.')) return;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/invoices/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ status: 'paid' })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+            alert('Invoice marked as paid. Check your business email for a summary.');
+            loadInvoices();
+            loadDashboard();
+        } else {
+            alert(data.message || 'Could not mark invoice as paid.');
         }
     } catch (error) {
         alert('An error occurred. Please try again.');

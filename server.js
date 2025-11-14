@@ -12,7 +12,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+// Static files
+if (process.env.NODE_ENV !== 'production') {
+  app.use(express.static(path.join(__dirname, 'public'), {
+    etag: false,
+    lastModified: false,
+    setHeaders: (res) => {
+      res.set('Cache-Control', 'no-store');
+    }
+  }));
+} else {
+  app.use(express.static(path.join(__dirname, 'public')));
+}
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -21,6 +32,10 @@ app.use('/api/invoices', require('./routes/invoices'));
 
 // Serve frontend
 app.get('/', (req, res) => {
+  // Ensure landing page is never cached in development
+  if (process.env.NODE_ENV !== 'production') {
+    res.set('Cache-Control', 'no-store');
+  }
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
